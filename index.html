@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PocketTrack</title>
+    <link rel="stylesheet" 
+    href="style.css">
+</head>
+
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js")
+      .then(() => console.log("PocketTrack is ready!"))
+      .catch(error => console.log("Service Worker Error:", error));
+  });
+}
+</script>
+
+<body>
+
+    <div class="container">
+
+        <header>
+            <div class="logo">
+                <div class="logo-icon">₹</div>
+                <h1>PocketTrack</h1>
+            </div>
+            <p>Manage your money smartly!</p>
+        </header>
+
+        <h2>My Expense Tracker</h2>
+
+        <section class="dashboard">
+            <div class="card income">
+                <h3>Total Income</h3>
+                <h3 id="incomeDisplay">₹0</h3>
+            </div>
+
+            <div class="card expense">
+                <h3>Total Expense</h3>
+                <h3 id="totalExpense">Total Expense: ₹0</h3>
+            </div>
+
+            <div class="card balance">
+                <h3>Balance</h3>
+                <h3 id="balance">Remaining Balance: ₹0</h3>
+            </div>
+        </section>
+
+        <section class="panel">
+            <h3>Add Income</h3>
+            <div class="input-row">
+                <input type="number" id="incomeAmount"
+                       placeholder="Enter Income">
+                <button onclick="addIncome()">Add Income</button>
+            </div>
+        </section>
+
+        <section class="panel">
+            <h3>Add Your Expense</h3>
+            <div class="categories">
+    <button onclick="selectCategory('Food')">🍔 Food</button>
+    <button onclick="selectCategory('Clothes')">👕 Clothes</button>
+    <button onclick="selectCategory('Travel')">✈️ Travel</button>
+    <button onclick="selectCategory('Shopping')">🛍️ Shopping</button>
+    <button onclick="selectCategory('Rent')">🏠 Rent</button>
+    <button onclick="selectCategory('Medical')">💊 Medical</button>
+    <button onclick="selectCategory('Education')">📚 Education</button>
+    <button onclick="selectCategory('Recharge')">📱 Recharge</button>
+    <button onclick="selectCategory('Entertainment')">🎮 Entertainment</button>
+    <button onclick="selectCategory('Electricity')">💡 Electricity</button>
+    <button onclick="selectCategory('Fuel')">🚗 Fuel</button>
+    <button onclick="selectCategory('Other')">📦 Other</button>
+</div>ś
+            <div class="input-row">
+                <input type="text" id="expenseName"
+                       placeholder="Expense Name">
+
+                <input type="number" id="expenseAmount"
+                       placeholder="Enter Amount">
+
+                <button onclick="addExpense()">Add Expense</button>
+            </div>
+        </section>
+
+        <section class="panel">
+            <h3>Expense History</h3>
+            <ul id="expenseList"></ul>
+        </section>
+<button class="reset-btn" onclick="resetAll()">
+    Reset All
+</button>
+    </div>
+
+    <script src="script.js"></script>
+
+</body>
+</html>
