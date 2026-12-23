@@ -1,7 +1,7 @@
+
+
 let income = Number(localStorage.getItem("income")) || 0;
-
 let expenses = JSON.parse(localStorage.getItem("expenses")) || [];
-
 let total = 0;
 
 function saveData() {
@@ -9,6 +9,7 @@ function saveData() {
     localStorage.setItem("expenses", JSON.stringify(expenses));
 }
 
+// Add Expense
 function addExpense() {
     let name = document.getElementById("expenseName").value;
     let amount = Number(document.getElementById("expenseAmount").value);
@@ -18,29 +19,29 @@ function addExpense() {
         return;
     }
 
+    const now = new Date();
+    const date = [
+        now.getFullYear(),
+        String(now.getMonth() + 1).padStart(2, "0"),
+        String(now.getDate()).padStart(2, "0")
+    ].join("-");
+
     expenses.push({
-        name: name,
+        name: name.trim(),
         amount: amount,
-        date: new Date().toISOString().slice(0, 10)
+        date: date
     });
 
     saveData();
     showExpenses();
-    updateBalance();
 
     document.getElementById("expenseName").value = "";
     document.getElementById("expenseAmount").value = "";
 
     showMonthlyReport();
-    });
-
-    saveData();
-    showExpenses();
-
-    document.getElementById("expenseName").value = "";
-    document.getElementById("expenseAmount").value = "";
 }
 
+// Add Income
 function addIncome() {
     let amount = Number(document.getElementById("incomeAmount").value);
 
@@ -59,6 +60,7 @@ function addIncome() {
     alert("Income added successfully!");
 }
 
+// Show Expenses
 function showExpenses() {
     let list = document.getElementById("expenseList");
 
@@ -66,12 +68,38 @@ function showExpenses() {
     total = 0;
 
     expenses.forEach(function(expense, index) {
-        total = total + expense.amount;
+        total += Number(expense.amount);
 
         let item = document.createElement("li");
         let text = document.createElement("span");
 
         text.textContent = expense.name + " - ₹" + expense.amount + " ";
+
+        let editBtn = document.createElement("button");
+        editBtn.textContent = "Edit";
+        editBtn.className = "edit-btn";
+
+        editBtn.onclick = function() {
+            let newName = prompt("Edit Expense Name:", expense.name);
+            if (newName === null) return;
+
+            let newAmount = prompt("Edit Amount:", expense.amount);
+            if (newAmount === null) return;
+
+            if (newName.trim() === "" ||
+                !Number.isFinite(Number(newAmount)) ||
+                Number(newAmount) <= 0) {
+                alert("Invalid details");
+                return;
+            }
+
+            expense.name = newName.trim();
+            expense.amount = Number(newAmount);
+
+            saveData();
+            showExpenses();
+            showMonthlyReport();
+        };
 
         let deleteBtn = document.createElement("button");
         deleteBtn.textContent = "Delete";
@@ -80,31 +108,8 @@ function showExpenses() {
             expenses.splice(index, 1);
             saveData();
             showExpenses();
+            showMonthlyReport();
         };
-        let editBtn = document.createElement("button");
-editBtn.textContent = "Edit";
-editBtn.className = "edit-btn";
-
-editBtn.onclick = function() {
-    let newName = prompt("Edit Expense Name:", expense.name);
-    if (newName === null) return;
-
-    let newAmount = prompt("Edit Amount:", expense.amount);
-    if (newAmount === null) return;
-
-    if (newName.trim() === "" ||
-        !Number.isFinite(Number(newAmount)) ||
-        Number(newAmount) <= 0) {
-        alert("Invalid details");
-        return;
-    }
-
-    expense.name = newName.trim();
-    expense.amount = Number(newAmount);
-
-    saveData();
-    showExpenses();
-};
 
         item.appendChild(text);
         item.appendChild(editBtn);
@@ -116,6 +121,7 @@ editBtn.onclick = function() {
     updateBalance();
 }
 
+// Update Dashboard
 function updateBalance() {
     document.getElementById("incomeDisplay").textContent =
         "₹" + income;
@@ -127,8 +133,7 @@ function updateBalance() {
         "₹" + (income - total);
 }
 
-// Page load hone par saved data dikhana
-showExpenses();
+// Reset All
 function resetAll() {
     if (confirm("Are you sure you want to reset all data?")) {
         income = 0;
@@ -137,34 +142,32 @@ function resetAll() {
 
         saveData();
         showExpenses();
+        showMonthlyReport();
 
         alert("All data reset successfully!");
     }
-}function selectCategory(category) {
+}
+
+// Select Category
+function selectCategory(category) {
     document.getElementById("expenseName").value = category;
 }
+
+// Download Backup
 function backupData() {
-    function backupData() {
     const backup = {
         income: income,
         expenses: expenses
     };
 
     const data = JSON.stringify(backup, null, 2);
-
     const blob = new Blob([data], {
         type: "application/json"
     });
 
-    const file = new File(
-        [blob],
-        "PocketTrack-Backup.json",
-        { type: "application/json" }
-    );
-
-    const url = URL.createObjectURL(file);
-
+    const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
+
     link.href = url;
     link.download = "PocketTrack-Backup.json";
 
@@ -173,12 +176,9 @@ function backupData() {
     document.body.removeChild(link);
 
     setTimeout(() => URL.revokeObjectURL(url), 1000);
-
-    alert("Backup download started!");
-}
 }
 
-
+// Restore Backup
 function restoreData() {
     const fileInput = document.getElementById("restoreFile");
     const file = fileInput.files[0];
@@ -212,7 +212,7 @@ function restoreData() {
 
             saveData();
             showExpenses();
-            updateBalance();
+            showMonthlyReport();
 
             alert("Data Restored Successfully!");
         } catch (error) {
@@ -222,36 +222,44 @@ function restoreData() {
 
     reader.readAsText(file);
 }
+
+// Monthly Expense Report
 function showMonthlyReport() {
     const selectedMonth = document.getElementById("reportMonth").value;
     const monthlyList = document.getElementById("monthlyExpenseList");
     const monthlyTotal = document.getElementById("monthlyTotal");
 
     monthlyList.innerHTML = "";
+    let monthlyAmount = 0;
 
-    if (!selectedMonth) {
-        monthlyTotal.textContent = "Total: ₹0";
-        return;
-    }
-
-    const filteredExpenses = expenses.filter(expense => {
-        return expense.date &&
-            expense.date.startsWith(selectedMonth);
-    });
-
-    let total = 0;
+    const filteredExpenses = expenses.filter(expense =>
+        expense.date &&
+        expense.date.startsWith(selectedMonth)
+    );
 
     filteredExpenses.forEach(expense => {
-        total += Number(expense.amount);
+        monthlyAmount += Number(expense.amount);
 
         const li = document.createElement("li");
-        li.textContent = `${expense.name} - ₹${expense.amount}`;
+        li.textContent = expense.name + " - ₹" + expense.amount;
+
         monthlyList.appendChild(li);
     });
 
-    monthlyTotal.textContent = `Total: ₹${total}`;
+    monthlyTotal.textContent = "Total: ₹" + monthlyAmount;
 
     if (filteredExpenses.length === 0) {
         monthlyList.innerHTML = "<li>No expenses this month.</li>";
     }
 }
+
+// Page Load
+const reportMonthInput = document.getElementById("reportMonth");
+const today = new Date();
+
+reportMonthInput.value =
+    today.getFullYear() + "-" +
+    String(today.getMonth() + 1).padStart(2, "0");
+
+showExpenses();
+showMonthlyReport();
