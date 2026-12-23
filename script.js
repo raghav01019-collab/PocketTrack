@@ -132,3 +132,71 @@ function resetAll() {
 }function selectCategory(category) {
     document.getElementById("expenseName").value = category;
 }
+function backupData() {
+    const backup = {
+        income: income,
+        expenses: expenses
+    };
+
+    const data = JSON.stringify(backup, null, 2);
+
+    const blob = new Blob([data], {
+        type: "application/json"
+    });
+
+    const url = URL.createObjectURL(blob);
+
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "PocketTrack-Backup.json";
+    link.click();
+
+    URL.revokeObjectURL(url);
+
+    alert("Backup Downloaded Successfully!");
+}
+
+
+function restoreData() {
+    const fileInput = document.getElementById("restoreFile");
+    const file = fileInput.files[0];
+
+    if (!file) {
+        alert("Please select a backup file!");
+        return;
+    }
+
+    const reader = new FileReader();
+
+    reader.onload = function(event) {
+        try {
+            const backup = JSON.parse(event.target.result);
+
+            if (
+                typeof backup.income !== "number" ||
+                !Array.isArray(backup.expenses) ||
+                !backup.expenses.every(item =>
+                    item &&
+                    typeof item.name === "string" &&
+                    typeof item.amount === "number" &&
+                    Number.isFinite(item.amount)
+                )
+            ) {
+                throw new Error("Invalid backup");
+            }
+
+            income = backup.income;
+            expenses = backup.expenses;
+
+            saveData();
+            showExpenses();
+            updateBalance();
+
+            alert("Data Restored Successfully!");
+        } catch (error) {
+            alert("Invalid Backup File!");
+        }
+    };
+
+    reader.readAsText(file);
+}
