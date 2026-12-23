@@ -20,9 +20,18 @@ function addExpense() {
 
     expenses.push({
         name: name,
-        amount: amount
-        date : new
-        date().toISOString().slice(0,10)
+        amount: amount,
+        date: new Date().toISOString().slice(0, 10)
+    });
+
+    saveData();
+    showExpenses();
+    updateBalance();
+
+    document.getElementById("expenseName").value = "";
+    document.getElementById("expenseAmount").value = "";
+
+    showMonthlyReport();
     });
 
     saveData();
