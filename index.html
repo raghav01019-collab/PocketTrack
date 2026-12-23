@@ -92,6 +92,17 @@ if ("serviceWorker" in navigator) {
             <ul id="expenseList"></ul>
         </section>
         <section class="panel">
+            <section class="panel">
+    <h3>📊 Monthly Expense Report</h3>
+
+    <label for="reportMonth">Select Month:</label>
+    <input type="month" id="reportMonth"
+           onchange="showMonthlyReport()">
+
+    <h3 id="monthlyTotal">Total: ₹0</h3>
+
+    <ul id="monthlyExpenseList"></ul>
+</section>
     <h3>Backup & Restore</h3>
 
     <button onclick="backupData()">
