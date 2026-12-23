@@ -133,6 +133,7 @@ function resetAll() {
     document.getElementById("expenseName").value = category;
 }
 function backupData() {
+    function backupData() {
     const backup = {
         income: income,
         expenses: expenses
@@ -144,16 +145,26 @@ function backupData() {
         type: "application/json"
     });
 
-    const url = URL.createObjectURL(blob);
+    const file = new File(
+        [blob],
+        "PocketTrack-Backup.json",
+        { type: "application/json" }
+    );
+
+    const url = URL.createObjectURL(file);
 
     const link = document.createElement("a");
     link.href = url;
     link.download = "PocketTrack-Backup.json";
+
+    document.body.appendChild(link);
     link.click();
+    document.body.removeChild(link);
 
-    URL.revokeObjectURL(url);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
 
-    alert("Backup Downloaded Successfully!");
+    alert("Backup download started!");
+}
 }
 
 
