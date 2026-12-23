@@ -21,6 +21,8 @@ function addExpense() {
     expenses.push({
         name: name,
         amount: amount
+        date : new
+        date().toISOString().slice(0,10)
     });
 
     saveData();
@@ -210,4 +212,37 @@ function restoreData() {
     };
 
     reader.readAsText(file);
+}
+function showMonthlyReport() {
+    const selectedMonth = document.getElementById("reportMonth").value;
+    const monthlyList = document.getElementById("monthlyExpenseList");
+    const monthlyTotal = document.getElementById("monthlyTotal");
+
+    monthlyList.innerHTML = "";
+
+    if (!selectedMonth) {
+        monthlyTotal.textContent = "Total: ₹0";
+        return;
+    }
+
+    const filteredExpenses = expenses.filter(expense => {
+        return expense.date &&
+            expense.date.startsWith(selectedMonth);
+    });
+
+    let total = 0;
+
+    filteredExpenses.forEach(expense => {
+        total += Number(expense.amount);
+
+        const li = document.createElement("li");
+        li.textContent = `${expense.name} - ₹${expense.amount}`;
+        monthlyList.appendChild(li);
+    });
+
+    monthlyTotal.textContent = `Total: ₹${total}`;
+
+    if (filteredExpenses.length === 0) {
+        monthlyList.innerHTML = "<li>No expenses this month.</li>";
+    }
 }
