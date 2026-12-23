@@ -1,5 +1,3 @@
-
-
 let income = Number(localStorage.getItem("income")) || 0;
 let expenses = JSON.parse(localStorage.getItem("expenses")) || [];
 let total = 0;
