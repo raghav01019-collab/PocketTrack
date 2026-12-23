@@ -91,6 +91,19 @@ if ("serviceWorker" in navigator) {
             <h3>Expense History</h3>
             <ul id="expenseList"></ul>
         </section>
+        <section class="panel">
+    <h3>Backup & Restore</h3>
+
+    <button onclick="backupData()">
+        📥 Download Backup
+    </button>
+
+    <input type="file" id="restoreFile" accept=".json">
+
+    <button onclick="restoreData()">
+        📤 Restore Backup
+    </button>
+</section>
 <button class="reset-btn" onclick="resetAll()">
     Reset All
 </button>
