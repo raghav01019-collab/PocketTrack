@@ -48,7 +48,7 @@ function addIncome() {
         return;
     }
 
-    income = amount;
+    income =income+ amount;
 
     saveData();
     updateBalance();
