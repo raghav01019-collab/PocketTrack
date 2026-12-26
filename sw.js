@@ -1,5 +1,5 @@
 
-const CACHE_NAME = "pockettrack-v1";
+const CACHE_NAME = "pockettrack-v2";
 
 const FILES_TO_CACHE = [
   "./",
